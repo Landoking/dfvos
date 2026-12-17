@@ -4,17 +4,18 @@ import * as THREE from 'three';
 const S = 1 / 16;
 
 // Box with Minecraft skin UVs. (u,v) = top-left of the part's UV block in the skin, w/h/d in pixels.
-function skinBox(w, h, d, u, v, inflate = 0) {
+// y0/fh: the box shows only the slice [y0, y0+h) of a part that is fh px tall (limbs are two stacked boxes, jointed at knee/elbow).
+function skinBox(w, h, d, u, v, inflate = 0, y0 = 0) {
   const g = new THREE.BoxGeometry((w + inflate * 2) * S, (h + inflate * 2) * S, (d + inflate * 2) * S);
   const uv = g.attributes.uv;
   // three.js face order: +x, -x, +y, -y, +z, -z. Character faces +z, so -x is its right side.
   const faces = [
-    [u + d + w, v + d, d, h], // +x  (character's left)
-    [u,         v + d, d, h], // -x  (character's right)
+    [u + d + w, v + d + y0, d, h], // +x  (character's left)
+    [u,         v + d + y0, d, h], // -x  (character's right)
     [u + d,     v,     w, d], // +y  top
     [u + d + w, v,     w, d], // -y  bottom
-    [u + d,     v + d, w, h], // +z  front
-    [u + d * 2 + w, v + d, w, h], // -z back
+    [u + d,     v + d + y0, w, h], // +z  front
+    [u + d * 2 + w, v + d + y0, w, h], // -z back
   ];
   faces.forEach(([x, y, fw, fh], i) => {
     const u0 = x / 64, u1 = (x + fw) / 64, vt = 1 - y / 64, vb = 1 - (y + fh) / 64;
@@ -48,10 +49,10 @@ export function makePlayer(skinTex) {
   };
   const baseMat = mk(false), overMat = mk(true);
 
-  const part = (w, h, d, b, o, cy) => {
+  const part = (w, h, d, b, o, cy, y0 = 0) => {
     const g = new THREE.Group();
-    const base = new THREE.Mesh(skinBox(w, h, d, b[0], b[1]), baseMat);
-    const over = new THREE.Mesh(skinBox(w, h, d, o[0], o[1], 0.5), overMat);
+    const base = new THREE.Mesh(skinBox(w, h, d, b[0], b[1], 0, y0), baseMat);
+    const over = new THREE.Mesh(skinBox(w, h, d, o[0], o[1], 0.5, y0), overMat);
     for (const m of [base, over]) { m.castShadow = true; m.receiveShadow = true; m.position.y = cy * S; g.add(m); }
     return g;
   };
@@ -68,14 +69,18 @@ export function makePlayer(skinTex) {
   upper.add(body);
   const neck = new THREE.Group(); neck.position.set(0, 12 * S, 0); neck.rotation.order = 'YXZ'; upper.add(neck);
   neck.add(part(8, 8, 8, [0, 0], [32, 0], 4));
-  const armR = new THREE.Group(); armR.position.set(-6 * S, 10 * S, 0); upper.add(armR);
-  armR.add(part(4, 12, 4, [40, 16], [40, 32], -4));
-  const armL = new THREE.Group(); armL.position.set(6 * S, 10 * S, 0); upper.add(armL);
-  armL.add(part(4, 12, 4, [32, 48], [48, 48], -4));
-  const legR = new THREE.Group(); legR.position.set(-2 * S, 0, 0); root.add(legR);
-  legR.add(part(4, 12, 4, [0, 16], [0, 32], -6));
-  const legL = new THREE.Group(); legL.position.set(2 * S, 0, 0); root.add(legL);
-  legL.add(part(4, 12, 4, [16, 48], [0, 48], -6));
+  // limbs: shoulder/hip group > upper half + joint group (elbow/knee, rotation.x) > lower half
+  const limb = (x, y, parent, b, o, ya) => {
+    const j = new THREE.Group(); j.position.set(x * S, y * S, 0); parent.add(j);
+    j.add(part(4, 6, 4, b, o, -3, 0));
+    const k = new THREE.Group(); k.position.y = -6 * S; j.add(k);
+    k.add(part(4, 6, 4, b, o, -3, 6));
+    return [j, k];
+  };
+  const [armR, elbowR] = limb(-6, 10, upper, [40, 16], [40, 32]);
+  const [armL, elbowL] = limb(6, 10, upper, [32, 48], [48, 48]);
+  const [legR, kneeR] = limb(-2, 0, root, [0, 16], [0, 32]);
+  const [legL, kneeL] = limb(2, 0, root, [16, 48], [0, 48]);
 
-  return { heading, root, upper, body, neck, armR, armL, legR, legL, mats };
+  return { heading, root, upper, body, neck, armR, armL, elbowR, elbowL, legR, legL, kneeR, kneeL, mats };
 }
