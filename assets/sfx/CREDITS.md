@@ -13,5 +13,9 @@ All files below are CC0 1.0 (public domain) from freesound.org, fetched as the s
 | punch2.mp3 | Punching Impact Sound | EminYILDIRIM | https://freesound.org/people/EminYILDIRIM/sounds/535362 |
 | body_hit.mp3 | body_hit | insanity54 | https://freesound.org/people/insanity54/sounds/276600 |
 | chair_clatter.mp3 | ANI Big Pipe Hit (used as the chair clatter) | ani_music | https://freesound.org/people/ani_music/sounds/244983 |
+| zombie_hurt.mp3 | Zombie Pain 4 | tonsil5 | https://freesound.org/people/tonsil5/sounds/555421 |
+| zombie_hurt2.mp3 | Zombie Death 2 (used as a heavy hurt) | tonsil5 | https://freesound.org/people/tonsil5/sounds/555411 |
+| zombie_death.mp3 | Zombie Death 1 | tonsil5 | https://freesound.org/people/tonsil5/sounds/555412 |
+| footsteps_wood.mp3 | R22-31-Footsteps Wood Floor with Creaks | craigsmith | https://freesound.org/people/craigsmith/sounds/480670 |
 
-The room ambience, fire crackle, death puff, footsteps and title chime are synthesized live with WebAudio in `episodes/s1e0/audio.js` (no files).
+No Mojang audio is used. The room ambience, fire crackle, death puff and title chime are synthesized live with WebAudio in `episodes/s1e0/audio.js` (no files). Total size of this folder is about 1.2 MB.

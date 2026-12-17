@@ -1,5 +1,5 @@
 // WebAudio: sample playback (assets/sfx) + synthesized ambience, puff, chime.
-const FILES = ['door_knock', 'door_break', 'wood_smash', 'zombie_groan', 'zombie_groan2', 'punch', 'punch2', 'body_hit', 'chair_clatter'];
+const FILES = ['door_knock', 'door_break', 'wood_smash', 'zombie_groan', 'zombie_groan2', 'punch', 'punch2', 'body_hit', 'chair_clatter', 'zombie_hurt', 'zombie_hurt2', 'zombie_death', 'footsteps_wood'];
 
 // measured with an envelope scan: recordings are quiet / have several hits, so each cue plays one slice, normalised
 const DEF = {
@@ -10,6 +10,10 @@ const DEF = {
   punch: { g: 1.1, off: [0.2], dur: 0.45 },
   punch2: { g: 0.9, off: [0.05, 0.75, 1.35], dur: 0.5 },
   body_hit: { g: 1.4, off: [0.15], dur: 0.6 },
+  zombie_hurt: { g: 1, off: [0], dur: 0.6 },
+  zombie_hurt2: { g: 1, off: [0], dur: 0.85 },
+  zombie_death: { g: 2.2, off: [0], dur: 0.69 },
+  footsteps_wood: { g: 2.4, off: [0.35, 2.55, 3.45, 2.75], dur: 0.4 },
 };
 
 export function createAudio(sfxBase) {

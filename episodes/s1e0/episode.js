@@ -50,7 +50,7 @@ export function createEpisode(canvas, { skinBase = '../../assets/skins/' } = {})
     scene.add(rig.heading);
     return ch;
   };
-  const L = mkChar('linearcy.png'), Hd = mkChar('holden.png'), Z = mkChar('zombie.png', { armSwing: 0.08, walkF: 11, vis: [12.9, T.poof] });
+  const L = mkChar('linearcy.png'), Hd = mkChar('holden.png'), Z = mkChar('zombie.png', { armSwing: 0.08, walkF: 11, vis: [12.9, T.poof], straightArms: true });
   for (const m of Z.rig.mats) m.color.setScalar(2.2); // the zombie skin is very dark
 
   // chairs
@@ -74,33 +74,40 @@ export function createEpisode(canvas, { skinBase = '../../assets/skins/' } = {})
     t.k('hy', 12.9, 0.75).k('hy', 13.4, 0.2).k('ty', 12.9, 1.15).k('ty', 13.6, 0.8, 'io').k('ty', 14.25, 0.15, 'io');
     t.k('alx', 12.9, 1.1).k('alx', 13.2, 1.7, 'out').k('arx', 12.9, 1.1).k('arx', 13.2, 1.7, 'out');
     t.k('tx', 12.9, 0).k('tx', 13.3, -0.18, 'out').k('tx', 14.1, -0.05);
-    // stand + vault (hands on table, over it, land)
-    t.p(14.5, { py: 0.575, pz: -1.05, llx: H2, lrx: H2, tx: 0, alx: 1.7, arx: 1.7, alz: 0.1, arz: 0.1, rx: 0, br: 1 });
-    t.p(14.85, { py: 0.78, pz: -1.08, llx: 0.25, lrx: 0.1, llz: 0.08, lrz: 0.08, tx: 0.15, alx: 0.4, arx: 0.4, ty: 0, hy: 0, hx: 0 }, 'out');
-    t.p(15.1, { py: 0.7, pz: -0.9, llx: 0.5, lrx: -0.4, tx: 0.45, alx: -0.5, arx: -0.5 }, 'io');
-    t.p(15.35, { py: 1.5, pz: -0.35, llx: -0.5, lrx: 0.6, tx: 0, rx: 1.05, alx: 3.0, arx: 3.0, alz: 0.15, arz: 0.15 }, 'out');
-    t.p(15.6, { py: 1.55, pz: 0.1, llx: -0.9, lrx: 0.1, rx: 1.25, alx: 3.1, arx: 3.1 }, 'lin');
-    t.p(15.85, { py: 1.0, pz: 0.65, llx: 0.1, lrx: 0.9, rx: 0.6, alx: 2.0, arx: 2.0 }, 'in2');
-    t.p(16.1, { py: 0.74, pz: 0.95, px: -0.2, llx: 0.5, lrx: -0.3, rx: 0.35, alx: 0.9, arx: 0.9, ry: -0.35 }, 'out');
+    // stand up, crouch, side vault over the table (hands planted, hips arc, legs swing out to +x), weighted landing, tackle.
+    // lc=1 from here on: leg angles (llx/lrx) are absolute (not carried by the hip pitch rx); kl/kr are the knee bends.
+    t.k('lc', 14.0, 0).k('lc', 14.1, 1).k('kl', 14.0, 1.45).k('kr', 14.0, 1.45);
+    t.p(14.5, { py: 0.575, pz: -1.05, llx: H2, lrx: H2, kl: 1.45, kr: 1.45, tx: 0, alx: 1.7, arx: 1.7, alz: 0.1, arz: 0.1, rx: 0, br: 1 });
+    t.p(14.85, { py: 0.5, pz: -1.12, llx: 1.05, lrx: 1.05, kl: 1.9, kr: 1.9, llz: 0.08, lrz: 0.08, rx: 0.25, tx: 0.2, alx: -0.9, arx: -0.9, alz: 0.15, arz: 0.15, ty: 0, hy: 0, hx: 0 }, 'io'); // crouch, arms swung back
+    t.p(15.05, { py: 0.95, pz: -0.95, llx: 0.3, lrx: 0.1, kl: 0.5, kr: 0.6, llz: 0.1, lrz: 0.1, rx: 0.75, tx: 0.1, alx: 1.8, arx: 1.8 }, 'out'); // spring up
+    t.p(15.22, { py: 1.12, pz: -0.85, px: 0.0, llx: -0.3, lrx: -0.4, kl: 0.9, kr: 1.0, rx: 1.0, tx: 0, ty: 0, alx: 2.4, arx: 2.4 }, 'io'); // hands reach the table
+    t.p(15.4, { py: 1.42, pz: -0.5, px: 0.1, llx: -0.45, lrx: -0.55, kl: 1.2, kr: 1.3, llz: 1.05, lrz: -1.0, rx: 1.35, rz: 0.4, ty: 0.35, alx: 2.4, arx: 2.4 }, 'out'); // apex: hips arc over the hands, legs swing out sideways
+    t.p(15.56, { py: 1.3, pz: -0.05, px: 0.15, llx: -0.2, lrx: -0.3, kl: 1.2, kr: 1.3, llz: 0.9, lrz: -0.8, rx: 1.45, rz: 0.3, ty: 0.25, alx: 2.4, arx: 2.4 }, 'io');
+    t.p(15.72, { py: 1.12, pz: 0.88, px: 0.0, llx: 0.4, lrx: 0.6, kl: 1.1, kr: 1.0, llz: 0.15, lrz: 0.05, rx: 0.75, rz: 0.0, ty: 0, alx: 1.4, arx: 1.4 }, 'in2'); // push off, legs come down
+    t.p(15.9, { py: 0.52, pz: 0.98, px: -0.1, llx: 1.0, lrx: 0.75, kl: 1.9, kr: 1.7, llz: 0.1, lrz: 0.1, rx: 0.85, ry: -0.2, tx: 0.1, alx: 0.7, arx: 0.7 }, 'in2'); // weighted landing: deep crouch
+    t.p(16.12, { py: 0.74, pz: 1.15, px: -0.3, llx: -0.2, lrx: 0.5, kl: 0.5, kr: 0.8, rx: 1.0, ry: -0.5, alx: 1.9, arx: 1.9 }, 'out'); // drives off the landing
     // tackle: dive at the zombie, ends kneeling on top of it
-    t.p(16.4, { py: 0.85, pz: 1.4, px: -0.7, rx: 1.2, ry: -0.9, llx: -0.8, lrx: 0.3, alx: 1.9, arx: 1.9 }, 'in2');
-    t.p(16.75, { py: 0.52, pz: 1.95, px: -1.85, rx: 0.95, ry: -H2, llx: -0.95, lrx: -1.1, llz: 0.2, lrz: 0.2, alx: 1.0, arx: 1.0, alz: -0.3, arz: -0.3, hx: -0.5 }, 'out');
-    // punches: arm angles are relative to the torso lean (0.95), so cock ~ up/back, strike ~ down/forward
-    const LEAN = 0.95, cock = 2.3 - LEAN, hit = 0.55 - LEAN;
+    t.p(16.4, { py: 0.85, pz: 1.4, px: -0.7, rx: 1.2, ry: -0.9, llx: -1.7, lrx: -1.4, kl: 0.3, kr: 0.6, alx: 1.9, arx: 1.9 }, 'in2');
+    t.p(16.85, { py: 0.5, pz: 1.97, px: -1.8, rx: 1.05, ry: -H2, llx: 0.05, lrx: 0.05, kl: 1.5, kr: 1.5, llz: 0.55, lrz: 0.55, tx: 0, alx: 1.0, arx: 1.0, alz: -0.3, arz: -0.3, hx: -0.5 }, 'out');
+    // arm IK: hands planted on the table while vaulting, fists to the zombie's face while punching (see IK in A)
+    t.k('ikl', 15.0, 0).k('ikl', 15.2, 1, 'out').k('ikl', 15.62, 1, 'lin').k('ikl', 15.72, 0, 'io');
+    t.k('ikr', 15.0, 0).k('ikr', 15.2, 1, 'out').k('ikr', 15.62, 1, 'lin').k('ikr', 15.72, 0, 'io');
+    t.k('ikl', 16.8, 0).k('ikl', 16.9, 1, 'out').k('ikl', 19.5, 1, 'lin').k('ikl', 19.9, 0, 'io');
+    t.k('ikr', 16.8, 0).k('ikr', 16.9, 1, 'out').k('ikr', 19.5, 1, 'lin').k('ikr', 19.9, 0, 'io');
+    // punches: torso drops into each strike, shoulders twist into it
+    const LEAN = 1.05;
     T.punches.forEach((tp, i) => {
-      const a = i % 2 === 0 ? 'alx' : 'arx', b = i % 2 === 0 ? 'arx' : 'alx';
-      t.k(a, tp - 0.24, cock, 'out').k(a, tp, hit, 'snap').k(a, tp + 0.2, cock - 0.3, 'out');
-      t.k(b, tp - 0.05, i === 0 ? 1.0 : cock - 0.3, 'io');
-      t.k('rx', tp - 0.2, LEAN, 'io').k('rx', tp, LEAN + 0.12, 'snap').k('rx', tp + 0.2, LEAN, 'out');
-      t.k('ty', tp - 0.2, i % 2 ? 0.12 : -0.12, 'io').k('ty', tp, i % 2 ? -0.1 : 0.1, 'snap');
+      t.k('rx', tp - 0.25, LEAN, 'io').k('rx', tp, LEAN + 0.12, 'snap').k('rx', tp + 0.2, LEAN, 'out');
+      t.k('ty', tp - 0.25, i % 2 ? 0.2 : -0.2, 'io').k('ty', tp, i % 2 ? -0.15 : 0.15, 'snap');
       t.k('hx', tp - 0.1, -0.6).k('hx', tp, -0.35, 'snap');
     });
     // heavy breathing, look at Holden, stand
-    t.p(20.3, { rx: 0.7, ty: 0, py: 0.52, alx: 0.9, arx: 0.9, br: 5, hx: 0.2 }, 'io');
+    t.k('llz', 19.4, 0.55).k('lrz', 19.4, 0.55).k('llz', 20.3, 0.15).k('lrz', 20.3, 0.15);
+    t.p(20.3, { rx: 0.7, ty: 0, py: 0.56, alx: 0.9, arx: 0.9, br: 5, hx: 0.2 }, 'io');
     t.k('br', 22.5, 5).k('br', 24.5, 2);
     t.p(21.8, { rx: 0.65, hx: 0.1, hy: 0 }, 'io');
     t.p(22.8, { rx: 0.65, hy: 0, hx: 0 }, 'io');
-    t.p(23.3, { py: 0.75, rx: 0.05, llx: 0, lrx: 0, llz: 0.05, lrz: 0.05, alx: 0.1, arx: 0.1, ry: -H2, px: -1.85, pz: 1.95, hx: 0 }, 'io');
+    t.p(23.3, { py: 0.75, rx: 0.05, llx: 0, lrx: 0, kl: 0, kr: 0, llz: 0.05, lrz: 0.05, alx: 0.1, arx: 0.1, ry: -H2, px: -1.85, pz: 1.95, hx: 0 }, 'io');
     t.p(24.1, { ry: H2, px: -1.25, pz: 1.95 }, 'io'); // walk over, facing +x
     t.k('walk', 23.3, 0).k('walk', 23.5, 1, 'lin').k('walk', 24.0, 1, 'lin').k('walk', 24.2, 0, 'out');
     t.k('alx', 24.1, 0.1).k('alx', 24.6, 1.5, 'out').k('alx', 26.0, 1.5, 'lin').k('alx', 26.5, 0.1, 'io');
@@ -176,7 +183,7 @@ export function createEpisode(canvas, { skinBase = '../../assets/skins/' } = {})
     // tackled: slides off, flips face up, head toward -x
     t.k('px', 16.0, -0.55).k('px', T.tackle + 0.1, -0.55).k('px', 17.0, -1.95, 'out');
     t.k('pz', 16.0, 1.78).k('pz', 17.0, 1.98, 'out');
-    t.k('py', 16.3, 0.42).k('py', 16.7, 0.55, 'out').k('py', 17.0, 0.14, 'in2');
+    t.k('py', 16.3, 0.42).k('py', 16.7, 0.55, 'out').k('py', 17.0, 0.28, 'in2');
     t.k('ry', 16.3, 0).k('ry', 17.0, -H2, 'out');
     t.k('rt', 16.3, 0).k('rt', 17.0, PI, 'out');
     t.k('alx', 16.4, 1.9).k('alx', 17.0, 1.5).k('arx', 16.4, 1.9).k('arx', 17.0, 1.6);
@@ -185,7 +192,7 @@ export function createEpisode(canvas, { skinBase = '../../assets/skins/' } = {})
     T.punches.forEach((tp, i) => { t.k('alz', tp, 0.3).k('arz', tp, 0.3); });
     t.k('alx', 18.9, 1.5).k('alx', 19.2, 0.9).k('arx', 18.9, 1.6).k('arx', 19.2, 0.6);
     t.k('rt', T.die, PI).k('rt', T.die + 0.6, PI + 1.45, 'io');
-    t.k('py', T.die, 0.14).k('py', T.die + 0.6, 0.16, 'io');
+    t.k('py', T.die, 0.28).k('py', T.die + 0.6, 0.3, 'io');
     t.k('llx', 19.4, 0).k('llx', 19.9, 0.35).k('lrx', 19.4, 0).k('lrx', 19.9, -0.2).k('alx', 19.4, 0.9).k('alx', 19.9, 0.2).k('arx', 19.4, 0.6).k('arx', 19.9, 0.1);
   }
 
@@ -196,44 +203,107 @@ export function createEpisode(canvas, { skinBase = '../../assets/skins/' } = {})
   chairTr.k('slide', 15.45, 0).k('slide', 15.9, 0.0);
 
   // ---------- apply poses ----------
-  const A = (ch, t) => {
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  // a punch's hit reaction: snaps in over 40 ms, then eases back
+  const react = (t, tp) => { const d = t - tp; return d < 0 || d > 0.6 ? 0 : d < 0.04 ? d / 0.04 : Math.exp(-(d - 0.04) * 6); };
+  const _v = new THREE.Vector3(), _w = new THREE.Vector3();
+  // two-bone arm IK: points the shoulder + elbow so the fist reaches a world point. w blends from the keyed pose.
+  const ikArm = (r, left, target, w) => {
+    const arm = left ? r.armL : r.armR, el = left ? r.elbowL : r.elbowR;
+    const loc = r.upper.worldToLocal(_v.copy(target)).sub(arm.position);
+    const d = Math.min(loc.length(), 0.745); loc.normalize();
+    const phi = Math.acos(d / 0.75);
+    const rz0 = Math.asin(clamp(loc.x, -1, 1)), rx0 = Math.atan2(-loc.z, -loc.y) + phi;
+    const cx = arm.rotation.x, cz = arm.rotation.z;
+    arm.rotation.x = cx + wrapPi(rx0 - cx) * w; arm.rotation.z = cz + (rz0 - cz) * w;
+    el.rotation.x += (-2 * phi - el.rotation.x) * w;
+  };
+  const faceFree = new THREE.Vector3(), faceHead = new THREE.Vector3(); // zombie face point, ignoring the hit whip
+  const tableHand = [new THREE.Vector3(0.22, 0.95, -0.3), new THREE.Vector3(-0.22, 0.95, -0.3)];
+  const wind = [new THREE.Vector3(), new THREE.Vector3()], strike = new THREE.Vector3(), tgt = new THREE.Vector3();
+  // punch curve: 0 = fist cocked at the chest, 1 = on the face. Pulls back first (anticipation), strikes fast, recovers.
+  const punchA = (t, tp) => {
+    const d = t - tp;
+    if (d < -0.34 || d > 0.34) return null;
+    if (d < -0.14) return -0.35 * EASE.out((d + 0.34) / 0.2);
+    if (d < 0) return -0.35 + 1.35 * EASE.snap((d + 0.14) / 0.14);
+    if (d < 0.07) return 1;
+    return 1 - EASE.io((d - 0.07) / 0.27);
+  };
+
+  const A = (ch, t, hitReact = true) => {
     const g = (c) => ch.tr.g(c, t), r = ch.rig, world = ch.detach !== undefined && t >= ch.detach, p = world ? 'W' : '';
     const vis = t >= ch.vis[0] && t < ch.vis[1]; r.heading.visible = vis; if (!vis) return;
     const par = world ? scene : ch.localParent; if (r.heading.parent !== par) par.add(r.heading);
     r.heading.position.set(g(p + 'px'), g(p + 'py'), g(p + 'pz')); r.heading.rotation.y = g(p + 'ry');
-    let hx = g('hx'), hy = g('hy'), hz = g('hz'), tx = g('tx'), llx = g('llx'), lrx = g('lrx');
+    let hx = g('hx'), hy = g('hy'), hz = g('hz'), tx = g('tx'), ty = g('ty'), llx = g('llx'), lrx = g('lrx');
     let alx = g('alx'), arx = g('arx'), alz = g('alz'), arz = g('arz'), py = 0;
+    const lc = g('lc'), llz = g('llz'), lrz = g('lrz');
+    // knees: automatic tuck when the hips are flexed (seated, falling); explicit kl/kr once lc=1
+    const auto = (x) => clamp((x - 0.4) / 0.9, 0, 1) * 1.45;
+    let kl = auto(llx) * (1 - lc) + g('kl') * lc, kr = auto(lrx) * (1 - lc) + g('kr') * lc;
     const br = g('br'), tk = g('talk'), wk = g('walk');
     if (tk > 0) {
       const f = (t * 5.3) % 6.283;
       alx += tk * 0.35 * Math.max(0, Math.sin(t * 4.3)); arx += tk * 0.3 * Math.max(0, Math.sin(t * 3.7 + 1));
       alz += tk * 0.12 * Math.sin(t * 2.9); arz += tk * 0.12 * Math.sin(t * 3.3);
-      hx += tk * 0.07 * Math.sin(f); hy += tk * 0.12 * Math.sin(t * 1.7 + (ch === L ? 0 : 2)); 
+      hx += tk * 0.07 * Math.sin(f); hy += tk * 0.12 * Math.sin(t * 1.7 + (ch === L ? 0 : 2));
     }
     if (wk > 0) {
       const ph = t * ch.walkF, s = Math.sin(ph);
       llx += wk * 0.9 * s; lrx -= wk * 0.9 * s; alx -= wk * ch.armSwing * s; arx += wk * ch.armSwing * s; py += wk * 0.05 * Math.abs(Math.cos(ph));
+      kl += wk * 0.7 * Math.max(0, -s); kr += wk * 0.7 * Math.max(0, s);
     }
     let rx = g(p + 'rx'), rt = g(p + 'rt');
-    // zombie damage reactions
-    if (ch === Z) {
-      T.punches.forEach((tp, i) => { const u = pulse(t, tp); hy += (i % 2 ? -1 : 1) * 0.75 * u; hx += 0.25 * u; tx -= 0.08 * u; });
+    // zombie damage reactions: the head whips away from each fist (left fist -> right, right fist -> left), torso twists a little
+    if (ch === Z && hitReact) {
+      T.punches.forEach((tp, i) => { const u = react(t, tp), s = i % 2 ? -1 : 1; hy += s * 1.15 * u; hx += 0.2 * u; ty += s * 0.22 * u; tx -= 0.1 * u; });
       const pz = pulse(t, T.tackle + 0.05, 7); tx -= 0.25 * pz;
     }
     r.heading.position.y += py;
     r.root.rotation.set(rx, rt, g(p + 'rz'));
-    r.upper.rotation.set(tx, g('ty'), g('tz'));
+    r.upper.rotation.set(tx, ty, g('tz'));
     r.upper.position.y = br * 0.004 * Math.sin(t * 3.0 * (br > 2 ? 2.2 : 1));
     r.neck.rotation.set(hx + br * 0.01 * Math.sin(t * 3.0), hy, hz);
+    const autoEl = (x) => (ch.straightArms ? 0 : clamp(x - 0.5, 0, 1.5) * 0.45);
     r.armL.rotation.set(-alx, 0, alz); r.armR.rotation.set(-arx, 0, -arz);
-    r.legL.rotation.set(-llx, 0, g('llz')); r.legR.rotation.set(-lrx, 0, -g('lrz'));
-    // hit flash (Minecraft red damage tint)
+    r.elbowL.rotation.set(-autoEl(alx), 0, 0); r.elbowR.rotation.set(-autoEl(arx), 0, 0);
+    r.legL.rotation.set(-llx - lc * rx, 0, llz); r.legR.rotation.set(-lrx - lc * rx, 0, -lrz);
+    r.kneeL.rotation.x = kl; r.kneeR.rotation.x = kr;
+    // Linearcy: IK for hands on the table (vault) and fists on the zombie's face (punches)
+    if (ch === L) {
+      const wl = g('ikl'), wr = g('ikr');
+      if (wl > 0 || wr > 0) {
+        r.heading.updateMatrixWorld(true);
+        const pu = t >= T.punches[0] - 0.4;
+        [[true, wl, 0], [false, wr, 1]].forEach(([left, w, k]) => {
+          if (w <= 0) return;
+          if (!pu) { ikArm(r, left, tableHand[k], w); return; }
+          // fist cocked beside the chest (upper-local), then to the face; each arm owns the punches i%2 == k
+          wind[k].set(left ? 0.3 : -0.3, 0.62, 0.22); r.upper.localToWorld(wind[k]);
+          let a = 0, ti = -1;
+          T.punches.forEach((tp, i) => { if (i % 2 === k) { const v = punchA(t, tp); if (v !== null && (ti < 0 || Math.abs(t - tp) < Math.abs(t - T.punches[ti]))) { a = v; ti = i; } } });
+          strike.copy(faceFree).addScaledVector(zFace, 0.03); strike.addScaledVector(zSide, left ? 0.09 : -0.09);
+          tgt.lerpVectors(wind[k], strike, a);
+          ikArm(r, left, tgt, w);
+        });
+      }
+    }
+    // hit flash: Minecraft damage tint (red multiply, texture stays readable) + a faint red glow
     if (ch === Z) {
-      let f = 0; T.punches.forEach((tp) => { const d = t - tp; if (d >= 0 && d < 0.5) f = Math.max(f, Math.exp(-d * 7)); });
+      let f = 0; T.punches.forEach((tp) => { const d = t - tp; if (d >= 0 && d < 0.5) f = Math.max(f, d < 0.04 ? 1 : Math.exp(-(d - 0.04) * 6)); });
       { const d = t - (T.tackle + 0.05); if (d >= 0 && d < 0.5) f = Math.max(f, Math.exp(-d * 7)); }
       if (t > T.die && t < T.poof) f = Math.max(f, 0.55 + 0.25 * Math.sin(t * 40));
-      for (const m of r.mats) m.emissive.setRGB(f * 0.55, f * 0.03, f * 0.03);
+      for (const m of r.mats) { m.color.setRGB(2.2 + 1.6 * f, 2.2 * (1 - 0.5 * f), 2.2 * (1 - 0.55 * f)); m.emissive.setRGB(f * 0.1, f * 0.005, 0); }
     }
+  };
+  const zFace = new THREE.Vector3(), zSide = new THREE.Vector3();
+  // zombie face point at time t without the whip (so a fist lands where the face was)
+  const sampleFace = (t) => {
+    A(Z, t, false); Z.rig.heading.updateMatrixWorld(true);
+    const n = Z.rig.neck; n.localToWorld(faceFree.set(0, 0.2, 0.25));
+    zFace.set(0, 0, 1).transformDirection(n.matrixWorld); zSide.set(1, 0, 0).transformDirection(n.matrixWorld);
   };
 
   // ---------- particles (stateless: positions are a function of time) ----------
@@ -268,7 +338,7 @@ export function createEpisode(canvas, { skinBase = '../../assets/skins/' } = {})
   T.knock.forEach((k, i) => sparks(k, [2.5, 1.1, -4.3], 4 + i * 2, [0xd8b078, 0x9a7440], 1.2));
   const hitSpots = []; // filled after poses exist (head world position)
   const tmp = new THREE.Vector3();
-  const head = (t) => { A(Z, t); Z.rig.heading.updateMatrixWorld(true); Z.rig.neck.getWorldPosition(tmp); return [tmp.x, tmp.y + 0.1, tmp.z]; };
+  const head = (t) => { sampleFace(t); return [faceFree.x, faceFree.y + 0.04, faceFree.z]; };
   T.punches.forEach((tp, i) => { const c = head(tp + 0.01); hitSpots.push(c); sparks(tp, c, 14 + i * 2); sparks(tp, c, 5, [0x58a83a, 0x3c7a2a], 1.8); });
   { const c = head(T.die + 0.5); smoke(T.poof, [c[0] + 0.3, 0.3, c[2]], 22, 0.8, 1.0, 0.13, 1.3, 0.14, 0.26); sparks(T.poof, [c[0] + 0.3, 0.5, c[2]], 14, [0xe8ffc0, 0xb0ff60], 1.8); }
   litMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAXP * 3), 3);
@@ -311,11 +381,10 @@ export function createEpisode(canvas, { skinBase = '../../assets/skins/' } = {})
     [11.0, 12.2, [3.4, 1.5, -0.3], [2.5, 1.1, -4.5], [3.1, 1.45, -0.8], [2.5, 1.1, -4.5], 42, 38],
     [12.2, 13.0, [1.8, 1.2, -1.6], [2.5, 1.1, -4.5], [2.0, 1.25, -2.0], [2.5, 1.1, -4.5], 38, 34],
     [13.0, 14.15, [-0.2, 0.9, -1.7], [2.2, 1.0, -3.8], [0.6, 0.9, -1.8], [1.6, 1.0, -2.4], 62, 58],
-    [14.15, 15.2, [3.3, 1.35, -0.2], [0.2, 1.0, 0.7], [3.0, 1.3, 0.3], [-0.1, 0.9, 1.1], 52, 56],
-    [15.2, 16.35, [-3.3, 0.55, -0.6], [0.0, 1.15, 0.3], [-3.0, 0.6, -0.3], [0.0, 1.0, 0.9], 52, 48],
-    [16.35, 17.0, [-3.8, 1.1, 0.2], [-1.4, 0.5, 1.9], [-3.6, 1.0, 0.4], [-1.6, 0.5, 1.95], 44, 40],
-    [17.0, 18.0, [-2.4, 0.85, -0.2], [-2.3, 0.55, 1.95], [-2.5, 0.8, 0.1], [-2.35, 0.5, 1.95], 44, 40],
-    [18.0, 19.2, [-4.5, 0.75, 2.5], [-2.3, 0.6, 1.95], [-4.2, 0.8, 2.3], [-2.3, 0.55, 1.95], 36, 33],
+    [14.15, 14.75, [3.3, 1.35, -0.2], [0.2, 1.0, 0.7], [3.1, 1.3, 0.0], [0.0, 0.9, 0.5], 52, 54],
+    [14.75, 16.2, [3.1, 1.0, -2.9], [0.0, 1.05, -0.1], [3.2, 0.9, -1.9], [0.0, 1.0, 0.5], 48, 48],
+    [16.2, 17.0, [0.6, 1.2, 5.4], [-1.0, 0.55, 1.6], [-3.4, 1.3, 5.2], [-2.2, 0.45, 1.95], 42, 40],
+    [17.0, 19.2, [-6.1, 1.75, 2.5], [-2.9, 0.4, 1.97], [-5.6, 1.6, 2.1], [-2.9, 0.4, 1.97], 34, 32],
     [19.2, 20.3, [-1.2, 1.9, 1.0], [-2.5, 0.2, 1.95], [-1.4, 1.8, 1.2], [-2.5, 0.2, 1.95], 45, 42],
     [20.3, 22.4, [-3.9, 1.15, 0.3], [-2.1, 0.7, 1.95], [-3.7, 1.1, 0.5], [-2.05, 0.7, 1.95], 38, 34],
     [22.4, 24.6, [0.9, 1.3, 3.9], [-0.9, 0.35, 1.9], [0.8, 1.35, 3.6], [-0.9, 0.45, 1.9], 42, 40],
@@ -389,7 +458,7 @@ export function createEpisode(canvas, { skinBase = '../../assets/skins/' } = {})
   const render = (t, aberBoost = 0) => {
     resize();
     // characters, props
-    A(L, t); A(Hd, t); A(Z, t);
+    sampleFace(t); A(L, t); A(Hd, t); A(Z, t);
     if (dbg.stand) { // lineup of all three, standing, for checking skins
       [L, Hd, Z].forEach((c, i) => { const r = c.rig; scene.add(r.heading); r.heading.visible = true; r.heading.position.set(-1.2 + i * 1.2, 0.75, -3); r.heading.rotation.set(0, dbg.stand === 'back' ? PI : 0, 0); r.root.rotation.set(0, 0, 0); r.upper.rotation.set(0, 0, 0); r.neck.rotation.set(0, 0, 0); r.armL.rotation.set(0, 0, 0.1); r.armR.rotation.set(0, 0, -0.1); r.legL.rotation.set(0, 0, 0); r.legR.rotation.set(0, 0, 0); for (const m of r.mats) m.emissive.setRGB(0, 0, 0); });
     }
@@ -441,21 +510,21 @@ export function createEpisode(canvas, { skinBase = '../../assets/skins/' } = {})
   T.knock.forEach((k, i) => S(k, (a) => a.play('door_knock', { gain: 0.55 + i * 0.12, v: i, rate: 1 + i * 0.03, pan: 0.5 })));
   S(T.burst - 0.02, (a) => { a.play('door_break', { gain: 1, pan: 0.5 }); a.play('wood_smash', { gain: 0.8, pan: 0.5 }); });
   S(T.burst + 0.15, (a) => a.play('zombie_groan', { gain: 0.9, pan: 0.4 }));
-  for (let ts = 13.35; ts < T.leap; ts += 0.27) S(ts, (a) => a.step(0.2));
+  [13.4, 13.67, 13.94].forEach((ts, i) => S(ts, (a) => a.play('footsteps_wood', { gain: 0.8, v: i, rate: 0.9 })));
   S(T.leap - 0.1, (a) => a.play('zombie_groan2', { gain: 0.8, rate: 1.15 }));
   S(T.impact, (a) => { a.play('body_hit', { gain: 1 }); a.play('wood_smash', { gain: 0.45, rate: 0.8 }); });
   S(T.impact + 0.2, (a) => a.play('chair_clatter', { gain: 0.45, rate: 0.9 }));
   S(T.floorHit, (a) => { a.play('body_hit', { gain: 1, rate: 0.8 }); a.play('chair_clatter', { gain: 0.9, rate: 1.05 }); a.play('wood_smash', { gain: 0.6, rate: 0.7 }); });
   S(T.floorHit + 0.15, (a) => a.play('body_hit', { gain: 0.5, rate: 0.7 }));
   S(14.7, (a) => a.play('chair_clatter', { gain: 0.35, rate: 0.7 }));
-  S(14.85, (a) => a.step(0.25)); S(T.vault + 0.25, (a) => { a.step(0.3); a.play('wood_smash', { gain: 0.3, rate: 0.5 }); });
-  S(T.vault + 0.85, (a) => a.play('body_hit', { gain: 0.5, rate: 1.2 })); S(16.0, (a) => a.step(0.3));
-  S(T.tackle + 0.03, (a) => { a.play('body_hit', { gain: 1, rate: 0.9 }); a.play('punch2', { gain: 0.6, rate: 0.8 }); a.play('zombie_groan', { gain: 0.7, rate: 1.3 }); });
-  T.punches.forEach((p, i) => S(p, (a) => { a.play(i % 2 ? 'punch2' : 'punch', { gain: i % 2 ? 0.55 : 0.9, v: i, rate: 0.95 + (i % 3) * 0.06 }); a.play('body_hit', { gain: 0.35, rate: 1.4 }); if (i % 2 === 1) a.play('zombie_groan2', { gain: 0.45, rate: 1.4 + i * 0.05 }); }));
-  S(T.die, (a) => a.play('zombie_groan2', { gain: 0.7, rate: 0.65 }));
+  S(14.9, (a) => a.play('footsteps_wood', { gain: 0.7, v: 0 })); S(15.2, (a) => a.play('body_hit', { gain: 0.35, rate: 1.7 })); // hands slap the table
+  S(15.88, (a) => { a.play('footsteps_wood', { gain: 1.2, v: 1 }); a.play('body_hit', { gain: 0.5, rate: 1.1 }); });
+  S(T.tackle + 0.03, (a) => { a.play('body_hit', { gain: 1, rate: 0.9 }); a.play('punch2', { gain: 0.6, rate: 0.8 }); a.play('zombie_hurt2', { gain: 0.8, rate: 0.9 }); });
+  T.punches.forEach((p, i) => S(p, (a) => { a.play(i % 2 ? 'punch2' : 'punch', { gain: i % 2 ? 0.55 : 0.9, v: i, rate: 0.95 + (i % 3) * 0.06 }); a.play('body_hit', { gain: 0.35, rate: 1.4 }); if (i % 2 === 0) a.play('zombie_hurt', { gain: 0.5, rate: 0.9 + i * 0.05 }); }));
+  S(T.die, (a) => a.play('zombie_death', { gain: 0.9 }));
   S(T.die + 0.5, (a) => a.play('body_hit', { gain: 0.5, rate: 0.7 }));
   S(T.poof, (a) => a.puff());
-  S(23.5, (a) => a.step(0.12)); S(23.8, (a) => a.step(0.12)); S(24.1, (a) => a.step(0.12));
+  [23.5, 23.85, 24.2].forEach((ts, i) => S(ts, (a) => a.play('footsteps_wood', { gain: 0.5, v: i, rate: 1.05 })));
   S(22.9, (a) => a.play('zombie_groan', { gain: 0.25, rate: 1.4, dur: 0.6 }));
   for (let c = 1; c < 30; c++) S(1.2 + c * 1.15, (a) => a.crackle());
   S(29.4, (a) => a.chime());
