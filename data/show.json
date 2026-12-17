@@ -1,0 +1,45 @@
+{
+  "title": "DiamondFire: Veil of Sparks",
+  "short": "VoS",
+  "tagline": "Some nights, the dark has teeth.",
+  "seasons": [
+    {
+      "number": 1,
+      "title": "Season 1",
+      "blurb": "The first sparks.",
+      "episodes": [
+        {
+          "id": "s1e0",
+          "season": 1,
+          "number": 0,
+          "title": "Uninvited",
+          "synopsis": "Linearcy and Holden's quiet meal is cut short when a zombie breaks down the door.",
+          "runtime": "0:40",
+          "thumb": "episodes/s1e0/thumb.jpg",
+          "player": "episodes/s1e0/player.html",
+          "cast": ["linearcy", "holden", "zombie"]
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "linearcy",
+      "name": "Linearcy",
+      "skin": "assets/skins/linearcy.png",
+      "bio": "TODO: placeholder bio. Quick on his feet and quicker to throw a punch."
+    },
+    {
+      "id": "holden",
+      "name": "Holden",
+      "skin": "assets/skins/holden.png",
+      "bio": "TODO: placeholder bio. Calm, hungry, and always one chair from trouble."
+    },
+    {
+      "id": "zombie",
+      "name": "Zombie",
+      "skin": "assets/skins/zombie.png",
+      "bio": "TODO: placeholder bio. Shows up uninvited. Never knocks."
+    }
+  ]
+}

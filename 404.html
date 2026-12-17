@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet"><title>Lost in the dark - DiamondFire: Veil of Sparks</title>
+<style>:root{--px:'Pixelify Sans',monospace}</style></head>
+<body data-page="404" data-root="">
+<header class="hero" style="min-height:80vh"><canvas id="embers"></canvas><div class="wrap"><div class="kicker">Error 404</div><h1>Lost in<span>the dark</span></h1><p>That page doesn't exist.</p><a class="btn fire" id="home" href="./">Back home</a></div></header>
+<script>
+// 404 can be served from any depth: resolve css and home from the repo base (/dfvos/ on Pages)
+var b=location.pathname.indexOf('/dfvos/')===0?'/dfvos/':'/';
+var l=document.createElement('link');l.rel='stylesheet';l.href=b+'css/style.css';document.head.appendChild(l);
+document.getElementById('home').href=b;document.body.dataset.root=b;
+var s=document.createElement('script');s.src=b+'js/main.js';document.body.appendChild(s);
+</script>
+</body></html>
