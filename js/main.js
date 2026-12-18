@@ -17,15 +17,16 @@
     }).join('') + '</ul></div>';
   body.insertBefore(nav, body.firstChild);
   var foot = document.createElement('footer');
-  foot.innerHTML = '<div class="wrap"><b>DiamondFire: Veil of Sparks</b><br>An animated Minecraft series, animated in the browser.</div>';
+  foot.innerHTML = '<div class="wrap"><b>DiamondFire: Veil of Sparks</b><br>A Minecraft manga series, inked from 3D scenes.</div>';
   body.appendChild(foot);
 
+  function size(e) { return e.panels ? e.panels + ' panels' : ''; }
   function thumb(e) {
     return '<div class="thumb"><img src="' + ROOT + esc(e.thumb) + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'fb\');this.parentNode.innerHTML=\'<span>' + code(e) + '</span>\'"></div>';
   }
   function epCard(e) {
     return '<a class="ep frame" href="' + ROOT + 'episode/?id=' + esc(e.id) + '">' + thumb(e) +
-      '<div class="body"><span class="rt">' + esc(e.runtime) + '</span><span class="tag">' + code(e) + '</span><h3>' + esc(e.title) + '</h3><p>' + esc(e.synopsis) + '</p></div></a>';
+      '<div class="body"><span class="rt">' + size(e) + '</span><span class="tag">' + code(e) + '</span><h3>' + esc(e.title) + '</h3><p>' + esc(e.synopsis) + '</p></div></a>';
   }
   function viewer(canvas, skin, w, h, zoom) {
     if (!window.skinview3d) return;
@@ -46,9 +47,9 @@
     if (PAGE === 'home') {
       var btn = $('#watch');
       btn.href = ROOT + 'episode/?id=' + latest.id;
-      btn.textContent = 'Watch latest episode';
+      btn.textContent = 'Read latest chapter';
       $('#latest').innerHTML = '<a class="ep feature frame" href="' + ROOT + 'episode/?id=' + latest.id + '">' + thumb(latest) +
-        '<div class="body"><span class="tag">' + code(latest) + ' &middot; ' + esc(latest.runtime) + '</span><h3>' + esc(latest.title) + '</h3><p>' + esc(latest.synopsis) + '</p><span><span class="btn sm fire">Watch now</span></span></div></a>';
+        '<div class="body"><span class="tag">' + code(latest) + ' &middot; ' + size(latest) + '</span><h3>' + esc(latest.title) + '</h3><p>' + esc(latest.synopsis) + '</p><span><span class="btn sm fire">Read now</span></span></div></a>';
       $('#seasons').innerHTML = d.seasons.map(function (s) {
         return '<a class="season frame" href="' + ROOT + 'seasons/#season-' + s.number + '"><h3>' + esc(s.title) + '</h3><p>' + esc(s.blurb) + ' ' + s.episodes.length + ' episode' + (s.episodes.length === 1 ? '' : 's') + '.</p></a>';
       }).join('');
@@ -80,8 +81,8 @@
       document.title = e.title + ' - DiamondFire: Veil of Sparks';
       var byId = {};
       d.characters.forEach(function (c) { byId[c.id] = c; });
-      box.innerHTML = '<div class="player"><iframe src="' + ROOT + esc(e.player) + '" title="' + esc(e.title) + '" allow="autoplay; fullscreen"></iframe></div>' +
-        '<div class="meta"><div><span class="tag">' + code(e) + ' &middot; ' + esc(e.runtime) + '</span><h1>' + esc(e.title) + '</h1><p>' + esc(e.synopsis) + '</p></div>' +
+      box.innerHTML = '<a class="cover frame" href="' + ROOT + esc(e.reader) + '"><img src="' + ROOT + esc(e.thumb) + '" alt=""><span class="btn fire">Read chapter</span></a>' +
+        '<div class="meta"><div><span class="tag">' + code(e) + ' &middot; ' + size(e) + '</span><h1>' + esc(e.title) + '</h1><p>' + esc(e.synopsis) + '</p></div>' +
         '<div><h3>Cast</h3><div class="cast">' + e.cast.map(function (c) { return '<a href="' + ROOT + 'characters/#' + esc(c) + '">' + esc(byId[c] ? byId[c].name : c) + '</a>'; }).join('') + '</div></div></div>' +
         '<div class="pn">' + (prev ? '<a class="btn" href="?id=' + prev.id + '">&laquo; ' + code(prev) + ' ' + esc(prev.title) + '</a>' : '<span></span>') +
         (next ? '<a class="btn" href="?id=' + next.id + '">' + code(next) + ' ' + esc(next.title) + ' &raquo;</a>' : '') + '</div>';

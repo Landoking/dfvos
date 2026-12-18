@@ -13,11 +13,16 @@
           "season": 1,
           "number": 0,
           "title": "Uninvited",
-          "synopsis": "Linearcy and Holden's quiet meal is cut short when a zombie breaks down the door.",
-          "runtime": "0:40",
-          "thumb": "episodes/s1e0/thumb.jpg",
-          "player": "episodes/s1e0/player.html",
-          "cast": ["linearcy", "holden", "zombie"]
+          "synopsis": "Linearcy and Holden's quiet meal is cut short when a zombie breaks down the door. A vertical-scroll manga chapter.",
+          "thumb": "episodes/s1e0/thumb.webp",
+          "cast": [
+            "linearcy",
+            "holden",
+            "zombie"
+          ],
+          "format": "manga",
+          "panels": 20,
+          "reader": "episodes/s1e0/index.html"
         }
       ]
     }

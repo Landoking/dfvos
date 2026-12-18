@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>S1E0 panel baker</title>
+<!-- Dev tool, not linked from the site. Renders every shot in chapter.js through the ink shader (ink.js).
+     ?only=p01,p02   bake just these      ?save=http://localhost:8123   POST webp files to bake-server.mjs      ?q=0.8 webp quality -->
+<style>
+  body { margin:0; background:#444; color:#eee; font:13px monospace; }
+  #log { padding:8px; position:sticky; top:0; background:#222; z-index:2; }
+  #out { display:flex; flex-wrap:wrap; gap:8px; padding:8px; }
+  #out figure { margin:0; } #out img { display:block; max-width:min(100%, 390px); max-height:46vh; width:auto; height:auto; }
+  canvas { position:fixed; left:-9999px; top:0; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="log">loading...</div><div id="out"></div><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { createEpisode } from './episode.js';
+import { inkRender } from './ink.js';
+import { panelList } from './chapter.js';
+
+const qs = new URLSearchParams(location.search);
+const only = qs.get('only')?.split(','), save = qs.get('save'), quality = +(qs.get('q') || 0.8), fmt = qs.get('fmt') || 'webp';
+const log = (s) => { document.getElementById('log').textContent = s; };
+const canvas = document.getElementById('c');
+const ep = createEpisode(canvas);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+window.__ep = ep; window.THREE = THREE;
+
+// cam is either [pos, look, fov, roll] or an orbit around a character's head:
+// { of:'L'|'H'|'Z', dist, az (deg, 0 = in front of the face, + = to the character's left), el (deg), fov, side, up (shift the look point, metres, along the camera's right/up), roll, body (use body facing, not head) }
+function resolveCam(c) {
+  if (Array.isArray(c)) return c;
+  const r = ep.chars[c.of].rig, head = new THREE.Vector3(0, 0.25, 0); r.neck.localToWorld(head);
+  const q = new THREE.Quaternion(); (c.body ? r.heading : r.neck).getWorldQuaternion(q);
+  const f = new THREE.Vector3(0, 0, 1).applyQuaternion(q); f.y = 0; f.normalize();
+  const az = (c.az || 0) * Math.PI / 180, el = (c.el || 0) * Math.PI / 180;
+  const d = f.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), az);
+  const pos = head.clone().addScaledVector(d, c.dist * Math.cos(el)).add(new THREE.Vector3(0, c.dist * Math.sin(el), 0));
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize(); // camera's right looking at the face
+  const look = head.clone().addScaledVector(right, -(c.side || 0)).add(new THREE.Vector3(0, c.up || 0, 0));
+  return [pos.toArray(), look.toArray(), c.fov, c.roll || 0];
+}
+
+async function bakePanel(p) {
+  const sh = p.shot, bakeW = Math.max(p.w, 720), S = bakeW / p.w, w = Math.round(bakeW), h = Math.round(bakeW * p.rowH / p.w);
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  ep.dbg.cam = [[0, 1, 0], [0, 1, -1], 40];
+  ep.render(sh.t);                       // poses rigs, props, lights, particles at time t
+  const [pos, look, fov, roll = 0] = resolveCam(sh.cam);
+  ep.camera.aspect = w / h; ep.camera.fov = fov; ep.camera.position.set(...pos); ep.camera.lookAt(...look); ep.camera.rotateZ(roll); ep.camera.updateProjectionMatrix();
+  if (qs.get('raw')) { ep.renderer.setRenderTarget(null); ep.renderer.setSize(w, h, false); ep.renderer.render(ep.scene, ep.camera); }
+  else inkRender(ep.renderer, ep.scene, ep.camera, w, h, S, { seed: +p.id.slice(1), ...sh.ink });
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/' + fmt, quality));
+  if (save) await fetch(save + '/save?name=' + p.id + '.' + fmt, { method: 'POST', body: blob });
+  const fig = document.createElement('figure'), img = new Image(); img.src = URL.createObjectURL(blob); img.title = p.id;
+  fig.append(img, Object.assign(document.createElement('figcaption'), { textContent: p.id + ' ' + w + 'x' + h + ' ' + (blob.size / 1024).toFixed(0) + ' KB' }));
+  document.getElementById('out').append(fig);
+  return blob.size;
+}
+
+(async () => {
+  await sleep(2500);                     // textures load asynchronously
+  const list = panelList().filter((p) => !only || only.includes(p.id));
+  let total = 0;
+  for (const p of list) { log('baking ' + p.id); total += await bakePanel(p); await sleep(30); }
+  log('done ' + list.length + ' panels, ' + (total / 1024).toFixed(0) + ' KB');
+  window.__done = true;
+})().catch((e) => { log('ERROR ' + e.message); console.error(e); });
+</script>
+</body>
+</html>
