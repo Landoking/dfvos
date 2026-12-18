@@ -53,7 +53,7 @@ async function bakePanel(p) {
   const [pos, look, fov, roll = 0] = resolveCam(sh.cam);
   ep.camera.aspect = w / h; ep.camera.fov = fov; ep.camera.position.set(...pos); ep.camera.lookAt(...look); ep.camera.rotateZ(roll); ep.camera.updateProjectionMatrix();
   if (qs.get('raw')) { ep.renderer.setRenderTarget(null); ep.renderer.setSize(w, h, false); ep.renderer.render(ep.scene, ep.camera); }
-  else inkRender(ep.renderer, ep.scene, ep.camera, w, h, S, { seed: +p.id.slice(1), ...sh.ink });
+  else inkRender(ep.renderer, ep.scene, ep.camera, w, h, S, { seed: +p.id.slice(1), figures: Object.values(ep.chars).map((c) => c.rig.heading), ...sh.ink });
   const blob = await new Promise((r) => canvas.toBlob(r, 'image/' + fmt, quality));
   if (save) await fetch(save + '/save?name=' + p.id + '.' + fmt, { method: 'POST', body: blob });
   const fig = document.createElement('figure'), img = new Image(); img.src = URL.createObjectURL(blob); img.title = p.id;
